@@ -1,0 +1,19 @@
+{
+  "title": "ClickHouse ingest",
+  "uid": "ch-ingest",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    { "id": 1, "type": "timeseries", "title": "Rows inserted per second", "gridPos": {"x":0,"y":0,"w":12,"h":8},
+      "targets": [{ "datasource": {"uid":"prom"}, "expr": "rate(ingester_rows_total[1m])" }] },
+    { "id": 2, "type": "timeseries", "title": "Insert latency p50 / p99 (s)", "gridPos": {"x":12,"y":0,"w":12,"h":8},
+      "targets": [
+        { "datasource": {"uid":"prom"}, "expr": "histogram_quantile(0.5, sum by (le) (rate(ingester_insert_seconds_bucket[1m])))", "legendFormat": "p50" },
+        { "datasource": {"uid":"prom"}, "expr": "histogram_quantile(0.99, sum by (le) (rate(ingester_insert_seconds_bucket[1m])))", "legendFormat": "p99" } ] },
+    { "id": 3, "type": "timeseries", "title": "Active parts (max per partition)", "gridPos": {"x":0,"y":8,"w":12,"h":8},
+      "targets": [{ "datasource": {"uid":"prom"}, "expr": "ClickHouseAsyncMetrics_MaxPartCountForPartition" }] },
+    { "id": 4, "type": "timeseries", "title": "ClickHouse queries per second", "gridPos": {"x":12,"y":8,"w":12,"h":8},
+      "targets": [{ "datasource": {"uid":"prom"}, "expr": "rate(ClickHouseProfileEvents_Query[1m])" }] }
+  ]
+}

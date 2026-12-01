@@ -1,0 +1,9 @@
+groups:
+  - name: ingest
+    rules:
+      - alert: IngestErrors
+        expr: rate(ingester_insert_errors_total[1m]) > 0
+        for: 1m
+      - alert: TooManyParts
+        expr: ClickHouseAsyncMetrics_MaxPartCountForPartition > 200
+        for: 2m

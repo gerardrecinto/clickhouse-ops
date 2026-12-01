@@ -1,0 +1,14 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd ingester && cargo test
+      - run: ./tests/run.sh
+      - if: failure()
+        run: docker compose logs --tail 80

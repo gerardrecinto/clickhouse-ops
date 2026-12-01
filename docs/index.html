@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>clickhouse-ops</title>
+<style>
+body{font:16px/1.55 system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;color:#1a1a1a}
+h1{margin-bottom:.2rem}code,pre{background:#f4f4f4;border-radius:4px}code{padding:.1em .3em}pre{padding:1rem;overflow:auto}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:.4rem;text-align:left}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:1.6rem;font-weight:600}
+@media(prefers-color-scheme:dark){body{background:#111;color:#eee}code,pre{background:#222}td,th{border-color:#333}a{color:#8ab4ff}}
+</style></head><body>
+<h1>clickhouse-ops</h1>
+<p>A Rust ingester pushes about 1 million API events per second into a real ClickHouse, with Prometheus and Grafana watching both.</p>
+<pre>git clone https://github.com/gerardrecinto/clickhouse-ops &amp;&amp; cd clickhouse-ops
+make up &amp;&amp; make load &amp;&amp; make bench</pre>
+<p class="big">166,496 rows read vs 31,440,000</p>
+<p>Same question (p99 latency for one tenant and route, last hour), two sort keys, 31.44M rows.</p>
+<table>
+<tr><th>Layout</th><th>Rows read</th></tr>
+<tr><td><code>ORDER BY (tenant, route, minute)</code></td><td class="n">166,496</td></tr>
+<tr><td><code>ORDER BY (ts)</code></td><td class="n">31,440,000</td></tr>
+<tr><td>1-minute rollup (<code>api_1m</code>)</td><td class="n">2,394</td></tr>
+</table>
+<p>Ingest: 31.44M rows in 30 s, zero errors, 4 workers, 20,000 rows per batch. 654 MiB on disk. One run on a 4 CPU Docker Desktop VM on a laptop, so treat it as a single data point.</p>
+<h2>Not claimed</h2>
+<p>Single node, no replication or sharding, synthetic data, no auth on the local stack. Timings on a table this small are noise, so only rows read is reported.</p>
+<p><a href="https://github.com/gerardrecinto/clickhouse-ops">Source and trade-offs on GitHub</a></p>
+</body></html>
